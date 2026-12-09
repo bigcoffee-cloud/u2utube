@@ -4,9 +4,10 @@ import type { CacheRecord } from "./cache/ttl";
 import { buildCommands, registerCommands } from "./commands";
 import { errorMessage, friendlyError } from "./errors";
 import { createObsidianHttp } from "./http/obsidianHttp";
-import { upsertIndex, normalizeKeywordValue, searchIndex, type IndexEntry } from "./index/localIndex";
+import { normalizeKeywordValue, searchIndex, upsertIndex, type IndexEntry } from "./index/localIndex";
 import { Logger } from "./logger";
 import { validateLlm } from "./llm/client";
+import { KEYWORD_SEARCH_ACTION, followKeywordClick, linkKeywordSection } from "./notes/keywordLinks";
 import { runPipeline, type PipelineResult } from "./notes/pipeline";
 import { findDuplicatePath, safeVaultFolder, type NoteFileRef } from "./notes/render";
 import { ensureFolder } from "./notes/vault";
@@ -58,6 +59,29 @@ export default class YouTubeNotePlugin extends Plugin {
         platformInfo: () => this.showPlatformInfo(),
       }),
       (message) => this.logger.warn("commands", { reason: message }),
+    );
+    this.registerObsidianProtocolHandler(KEYWORD_SEARCH_ACTION, (params) => {
+      const keyword = typeof params.keyword === "string" ? params.keyword.trim() : "";
+      if (keyword) this.openSearch(keyword);
+    });
+    this.registerMarkdownPostProcessor((el, ctx) => {
+      const info = ctx.getSectionInfo(el);
+      linkKeywordSection(el, {
+        noteText: info?.text,
+        lineStart: info?.lineStart,
+        keywords: normalizeKeywordValue(ctx.frontmatter?.keywords),
+      });
+    });
+    this.registerDomEvent(
+      document,
+      "click",
+      (evt) => {
+        if (followKeywordClick(evt.target, (keyword) => this.openSearch(keyword))) {
+          evt.preventDefault();
+          evt.stopPropagation();
+        }
+      },
+      { capture: true },
     );
     this.logger.info("load", { client: "none" });
   }

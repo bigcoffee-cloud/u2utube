@@ -1,3 +1,4 @@
+import { renderKeywordLinks } from "./keywordLinks";
 import { buildFrontmatter, oneLine, type FrontmatterInput } from "../text/frontmatter";
 import { formatDuration } from "../youtube/parse";
 
@@ -43,7 +44,7 @@ export function renderNote(input: FrontmatterInput, template: string, transcript
     channelId: input.channelId ?? "",
     published: input.published ?? "",
     duration: formatDuration(input.durationSeconds),
-    keywords: input.keywords.join(", "),
+    keywords: renderKeywordLinks(input.keywords),
     summary: input.summary,
     description,
     transcript,

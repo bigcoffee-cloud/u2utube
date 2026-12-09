@@ -46,3 +46,15 @@
   color: var(--text-muted);
   font-size: 0.85em;
 }
+
+a.u2utube-keyword,
+a[href^="obsidian://u2utube-search"] {
+  display: inline-block;
+  margin: 0.1em 0.2em 0.1em 0;
+  padding: 0.15em 0.45em;
+  border-radius: 0.4em;
+  background-color: var(--tag-background);
+  color: var(--tag-color);
+  line-height: 1.6;
+  text-decoration: none;
+}

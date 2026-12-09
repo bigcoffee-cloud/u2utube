@@ -1,7 +1,7 @@
 import type { Logger } from "../logger";
 import { errorMessage, friendlyError } from "../errors";
 import { llmConfigured, type PluginSettings } from "../settings";
-import { extractKeywords } from "../text/keywords";
+import { keywordsFromTitleAndDescription, keywordsGroundedInTitleAndDescription } from "../text/keywords";
 import { extractiveSummary } from "../text/summary";
 import { oneLine } from "../text/frontmatter";
 import type { Transcript, VideoMetadata, YouTubeClient } from "../youtube/types";
@@ -60,15 +60,16 @@ export async function runPipeline(
     });
   }
 
-  const local = localSummary(metadata, transcript);
-  let keywords = local.keywords;
-  let summary = local.summary;
+  const description = metadata.description ?? "";
+  let keywords = keywordsFromTitleAndDescription(metadata.title, description);
+  let summary = localSummary(metadata, transcript, keywords);
   let llmUsed = false;
   if (llmConfigured(deps.settings)) {
     try {
       const llm = await summarizeWithLlm(deps, metadata, transcript);
       if (llm.summary.trim()) summary = llm.summary.trim();
-      if (llm.keywords.length > 0) keywords = llm.keywords.slice(0, 12);
+      const grounded = keywordsGroundedInTitleAndDescription(llm.keywords, metadata.title, description);
+      if (grounded.length > 0) keywords = grounded.slice(0, 12);
       llmUsed = true;
       deps.log.info("llm-summary", { client: "llm", videoId, durationMs: Date.now() - started });
     } catch (err) {
@@ -78,7 +79,10 @@ export async function runPipeline(
         downgrade: true,
         reason: errorMessage(err),
       });
-      transcriptNotice = [transcriptNotice, `LLM summary failed (${friendlyError(err, deps.platform)}). Used local extraction.`]
+      transcriptNotice = [
+        transcriptNotice,
+        `LLM keyword generation failed (${friendlyError(err, deps.platform)}). Used words from the title and description.`,
+      ]
         .filter(Boolean)
         .join(" ");
     }
@@ -118,20 +122,10 @@ export async function runPipeline(
   return { videoId, metadata, transcript, transcriptNotice, keywords, summary, llmUsed, draft, durationMs };
 }
 
-function localSummary(metadata: VideoMetadata, transcript: Transcript | null): { keywords: string[]; summary: string } {
-  const keywords = extractKeywords(
-    [
-      { text: metadata.title, weight: 3 },
-      { text: metadata.channel, weight: 2 },
-      { text: metadata.description ?? "", weight: 2 },
-      { text: transcript?.text ?? "", weight: 1 },
-    ],
-    8,
-  );
+function localSummary(metadata: VideoMetadata, transcript: Transcript | null, keywords: string[]): string {
   const sourceText = transcript?.text || metadata.description || "";
   const fallback = metadata.channel ? `${metadata.title} by ${metadata.channel}.` : metadata.title;
-  const summary = extractiveSummary(sourceText, keywords, fallback);
-  return { keywords, summary: oneLine(summary, 600) };
+  return oneLine(extractiveSummary(sourceText, keywords, fallback), 600);
 }
 
 async function summarizeWithLlm(
@@ -139,14 +133,18 @@ async function summarizeWithLlm(
   metadata: VideoMetadata,
   transcript: Transcript | null,
 ): Promise<LlmResult> {
-  const source = (transcript?.text || metadata.description || metadata.title).slice(0, 6000);
+  const description = metadata.description ?? "";
+  const transcriptText = (transcript?.text ?? "").slice(0, 6000);
   const user = [
     `Title: ${metadata.title}`,
-    `Channel: ${metadata.channel}`,
-    `Description and transcript:`,
-    source,
-    `Return JSON with keys summary (plain text, under 80 words) and keywords (array of 5 to 8 short strings).`,
-  ].join("\n");
+    `Description: ${description}`,
+    transcriptText ? `Transcript, for the summary only:\n${transcriptText}` : "",
+    "Return JSON with keys summary and keywords.",
+    "summary: plain text under 80 words.",
+    "keywords: 5 to 8 short words or phrases that appear in the title or description. Do not take keywords from the channel name or the transcript.",
+  ]
+    .filter(Boolean)
+    .join("\n");
   return completeChat(deps.http, {
     endpoint: llmEndpoint(deps.settings.llmBaseUrl),
     model: deps.settings.llmModel.trim(),
@@ -154,7 +152,8 @@ async function summarizeWithLlm(
     messages: [
       {
         role: "system",
-        content: "You write Obsidian notes. Reply with JSON only, no markdown fence: {\"summary\": string, \"keywords\": string[]}.",
+        content:
+          'You write Obsidian notes. Reply with JSON only, no markdown fence: {"summary": string, "keywords": string[]}. Keywords must be taken from the title and description.',
       },
       { role: "user", content: user },
     ],

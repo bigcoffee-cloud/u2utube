@@ -29,6 +29,8 @@ Covered:
 - Fallback order: Data API, then youtubei.js, then pure InnerTube, then oEmbed with a Notice
 - Data API is skipped when no key is configured
 - Data API errors do not include the API key (`key=` is redacted)
+- Keywords come from the title and description. An LLM proposes them when configured; a failed or unconfigured LLM falls back to words and phrases in that text. Channel-only and transcript-only tokens are not keywords.
+- Each keyword in the note body is an `obsidian://u2utube-search` link. A click runs the YouTube search for that keyword. Frontmatter `keywords` stays a YAML list. Existing notes are linked in reading view and live preview without rewriting the file.
 - Missing transcript still produces keywords and a summary; the note does not contain a settings key
 - Frontmatter includes `title`, `videoId`, `url`, `channel`, `published`, `keywords`, `created`
 - Dedup by `videoId`; local index upsert keeps one row per video
