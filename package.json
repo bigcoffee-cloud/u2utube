@@ -1,0 +1,26 @@
+{
+  "name": "youtube-note-generator",
+  "version": "1.0.0",
+  "description": "Generate structured Obsidian notes from YouTube links and keyword search. Desktop and Android, no API key required.",
+  "author": "bigcoffee-cloud",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "build": "node esbuild.config.mjs production",
+    "dev": "node esbuild.config.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:live": "vitest run tests/live --reporter=verbose",
+    "audit": "node scripts/audit-forbidden.mjs",
+    "package": "npm run build && node scripts/package-release.mjs"
+  },
+  "dependencies": {
+    "youtubei.js": "18.3.0"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.0",
+    "obsidian": "^1.7.2",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

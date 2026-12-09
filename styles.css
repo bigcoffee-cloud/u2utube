@@ -1,0 +1,48 @@
+/*
+ * Mobile-safe layout. Every interactive control is a full-width button inside
+ * an Obsidian Modal (no pop-out windows). 44px targets match touch guidelines.
+ */
+
+.ytn-modal .modal-content {
+  max-height: min(70vh, 640px);
+  overflow: auto;
+}
+
+.ytn-input,
+.ytn-button,
+.ytn-result,
+.ytn-textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ytn-input,
+.ytn-textarea {
+  margin-top: 8px;
+}
+
+.ytn-button,
+.ytn-result {
+  min-height: 44px;
+  margin-top: 8px;
+  text-align: left;
+  white-space: normal;
+}
+
+.ytn-status {
+  margin-top: 8px;
+  color: var(--text-muted);
+  white-space: pre-wrap;
+}
+
+.ytn-pre {
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-size: 0.85em;
+}
+
+.ytn-meta {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.85em;
+}
