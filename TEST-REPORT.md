@@ -34,7 +34,7 @@ Covered:
 - Dedup by `videoId`; local index upsert keeps one row per video
 - Cache TTLs: metadata 24h, search 1h, transcript 7d; oEmbed metadata is not cached
 - Log prefix `[YouTubeNote]`, platform field, client, duration, and redaction of Bearer tokens, `key=`, `AIza…`, and `sk-…` secrets
-- All five self-check command names are in the command list, and registration throws if one is missing
+- All five self-check command names are in the command list. Registration still succeeds when `addCommand` prefixes id and name. A command that was never registered is logged and does not throw.
 - Platform labels: Android, other Mobile, Desktop
 - Friendly timeout copy adds a retry sentence on Android and Mobile only
 

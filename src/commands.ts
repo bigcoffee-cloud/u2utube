@@ -42,12 +42,29 @@ export function buildCommands(actions: NoteActions): CommandSpec[] {
   ];
 }
 
-export function registerCommands(add: (command: CommandSpec) => void, commands: CommandSpec[]): void {
-  for (const command of commands) add(command);
-  const names = new Set(commands.map((command) => command.name));
+/**
+ * Register commands, then confirm the self-check commands were included.
+ *
+ * Obsidian's Plugin.addCommand prefixes `id` with the plugin id and `name`
+ * with the plugin name, and it mutates the object it is given. Names are
+ * captured before `add` runs so that prefix does not look like a missing
+ * command. A command that was never passed in is logged. This check must not
+ * throw: a throw here aborts Plugin.onload and Obsidian reports
+ * "Failed to load plugin".
+ */
+export function registerCommands(
+  add: (command: CommandSpec) => void,
+  commands: CommandSpec[],
+  warn: (message: string) => void = (message) => {
+    console.warn(message);
+  },
+): void {
+  const names = new Set<string>();
+  for (const command of commands) {
+    names.add(command.name);
+    add(command);
+  }
   for (const required of REQUIRED_COMMAND_NAMES) {
-    if (!names.has(required)) {
-      throw new Error(`Missing command ${required}`);
-    }
+    if (!names.has(required)) warn(`Missing command ${required}`);
   }
 }

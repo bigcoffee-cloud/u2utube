@@ -57,6 +57,7 @@ export default class YouTubeNotePlugin extends Plugin {
         dryRun: () => this.openDryRun(),
         platformInfo: () => this.showPlatformInfo(),
       }),
+      (message) => this.logger.warn("commands", { reason: message }),
     );
     this.logger.info("load", { client: "none" });
   }
