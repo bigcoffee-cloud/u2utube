@@ -13,6 +13,8 @@ export interface PluginSettings {
 
 export const DEFAULT_TEMPLATE = `# {{title}}
 
+![thumbnail]({{thumbnail}})
+
 **Channel:** {{channel}}
 **Published:** {{published}}
 **URL:** {{url}}

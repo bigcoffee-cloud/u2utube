@@ -15,7 +15,7 @@ export class YouTubeSettingTab extends PluginSettingTab {
     containerEl.empty();
     containerEl.createEl("h2", { text: "u2utube" });
     containerEl.createEl("p", {
-      text: "Leave the API keys empty to use InnerTube with local keywords and summaries. Keys are stored in plugin data and are never written into notes or logs.",
+      text: "Leave the API keys empty to use InnerTube. Keywords come from the video title and description: a configured LLM proposes them, otherwise they are extracted from that text. Each keyword in the note is a link that searches YouTube. Keys stay in plugin data and are never written into notes or logs.",
     });
 
     new Setting(containerEl)
@@ -110,7 +110,7 @@ export class YouTubeSettingTab extends PluginSettingTab {
 
     new Setting(containerEl)
       .setName("Note template")
-      .setDesc("Body only. Frontmatter is always added. Placeholders: {{title}} {{videoId}} {{url}} {{channel}} {{published}} {{duration}} {{keywords}} {{summary}} {{description}} {{transcript}} {{created}}.")
+      .setDesc("Body only. Frontmatter is always added. {{keywords}} becomes YouTube search links. {{thumbnail}} is the image URL; the note also shows that picture. Placeholders: {{title}} {{videoId}} {{url}} {{channel}} {{published}} {{duration}} {{keywords}} {{summary}} {{description}} {{transcript}} {{thumbnail}} {{created}}.")
       .addTextArea((text) => {
         text.inputEl.addClass("ytn-textarea");
         text.setValue(this.plugin.settings.noteTemplate).onChange(async (value) => {

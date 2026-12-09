@@ -68,9 +68,50 @@ describe("commands", () => {
     const added: string[] = [];
     registerCommands((command) => added.push(command.name), commands);
     expect(added).toEqual(names);
-    expect(() => registerCommands(() => undefined, commands.filter((command) => command.name !== REQUIRED_COMMAND_NAMES[0]))).toThrow(
-      /Missing command/,
-    );
+
+    const warnings: string[] = [];
+    expect(() =>
+      registerCommands(
+        () => undefined,
+        commands.filter((command) => command.name !== REQUIRED_COMMAND_NAMES[0]),
+        (message) => warnings.push(message),
+      ),
+    ).not.toThrow();
+    expect(warnings).toEqual([`Missing command ${REQUIRED_COMMAND_NAMES[0]}`]);
+  });
+
+  it("does not throw when addCommand prefixes id and name", () => {
+    const commands = buildCommands({
+      generate() {},
+      search() {},
+      searchIndex() {},
+      followUp() {},
+      testConnection() {},
+      testTranscript() {},
+      validateLlm() {},
+      dryRun() {},
+      platformInfo() {},
+    });
+    const warnings: string[] = [];
+    const registered: Array<{ id: string; name: string }> = [];
+    expect(() =>
+      registerCommands(
+        (command) => {
+          // Plugin.addCommand mutates the object and returns it prefixed.
+          command.id = `u2utube:${command.id}`;
+          command.name = `u2utube: ${command.name}`;
+          registered.push({ id: command.id, name: command.name });
+        },
+        commands,
+        (message) => warnings.push(message),
+      ),
+    ).not.toThrow();
+    expect(warnings).toEqual([]);
+    expect(registered).toHaveLength(commands.length);
+    for (const required of REQUIRED_COMMAND_NAMES) {
+      expect(registered.map((command) => command.name)).toContain(`u2utube: ${required}`);
+    }
+    expect(registered.map((command) => command.id)).toContain("u2utube:youtube-note-test-connection");
   });
 });
 

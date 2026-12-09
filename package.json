@@ -19,6 +19,7 @@
   },
   "devDependencies": {
     "esbuild": "^0.25.0",
+    "linkedom": "^0.18.15",
     "obsidian": "^1.7.2",
     "typescript": "^5.6.3",
     "vitest": "^2.1.8"
