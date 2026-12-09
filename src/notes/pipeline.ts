@@ -1,7 +1,7 @@
 import type { Logger } from "../logger";
 import { errorMessage, friendlyError } from "../errors";
 import { llmConfigured, type PluginSettings } from "../settings";
-import { keywordsFromTitleAndDescription, keywordsGroundedInTitleAndDescription } from "../text/keywords";
+import { keywordProse, keywordsFromTitleAndDescription, keywordsGroundedInTitleAndDescription } from "../text/keywords";
 import { extractiveSummary } from "../text/summary";
 import { oneLine } from "../text/frontmatter";
 import type { Transcript, VideoMetadata, YouTubeClient } from "../youtube/types";
@@ -61,7 +61,7 @@ export async function runPipeline(
   }
 
   const description = metadata.description ?? "";
-  let keywords = keywordsFromTitleAndDescription(metadata.title, description);
+  let keywords = keywordsFromTitleAndDescription(metadata.title, description, 8, metadata.channel);
   let summary = localSummary(metadata, transcript, keywords);
   let llmUsed = false;
   if (llmConfigured(deps.settings)) {
@@ -123,7 +123,7 @@ export async function runPipeline(
 }
 
 function localSummary(metadata: VideoMetadata, transcript: Transcript | null, keywords: string[]): string {
-  const sourceText = transcript?.text || metadata.description || "";
+  const sourceText = transcript?.text || keywordProse(metadata.description ?? "", metadata.channel) || "";
   const fallback = metadata.channel ? `${metadata.title} by ${metadata.channel}.` : metadata.title;
   return oneLine(extractiveSummary(sourceText, keywords, fallback), 600);
 }
@@ -141,7 +141,7 @@ async function summarizeWithLlm(
     transcriptText ? `Transcript, for the summary only:\n${transcriptText}` : "",
     "Return JSON with keys summary and keywords.",
     "summary: plain text under 80 words.",
-    "keywords: 5 to 8 short words or phrases that appear in the title or description. Do not take keywords from the channel name or the transcript.",
+    "keywords: 5 to 8 short words or phrases that appear in the title or the prose of the description. Ignore URLs, domains, affiliate parameters, and link lists. Do not take keywords from the channel name or the transcript.",
   ]
     .filter(Boolean)
     .join("\n");

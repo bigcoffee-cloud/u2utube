@@ -12,7 +12,7 @@ Leave the YouTube key and the LLM fields empty. The plugin then:
 2. If that throws, uses a small InnerTube client that posts to `youtubei/v1/player` and `youtubei/v1/search` with the ANDROID client context and downloads timedtext captions.
 3. If both fail, uses YouTube oEmbed and shows a Notice. oEmbed notes have a title and channel only.
 
-Keywords come from the video title and description. When an LLM is configured it proposes those keywords; if it is not configured or the call fails, the plugin extracts significant words and phrases from the title and description. The summary still uses the transcript when captions exist. Each keyword in the note body is a link that runs YouTube search. Frontmatter `keywords` stays a YAML list. If there are no captions, the note is still created.
+Keywords come from the video title and the prose of the description. URLs, domains, affiliate parameters, and repeated link lists are ignored. When an LLM is configured it proposes those keywords; if it is not configured or the call fails, the plugin extracts significant words and phrases from that prose. The summary still uses the transcript when captions exist. Each keyword in the note body is a link that runs YouTube search. Frontmatter `keywords` stays a YAML list. The YouTube thumbnail is shown as an image in the note, and the frontmatter `thumbnail` field keeps the URL for Dataview. If there are no captions, the note is still created.
 
 An optional YouTube Data API v3 key is used first for search and video metadata. Caption download needs OAuth, which this plugin does not use, so transcripts still come from InnerTube.
 
@@ -108,7 +108,7 @@ YouTube key 和 LLM 都留空即可：
 2. 失败则使用纯 InnerTube 客户端：以 ANDROID 客户端身份请求 `youtubei/v1/player` 和 `search`，字幕走 timedtext。
 3. 两者都失败则使用 oEmbed，并弹出 Notice。这种笔记只有标题和频道。
 
-关键词只来自视频标题和简介。配置了 LLM 时由它生成；没配置或调用失败时，从标题和简介里提取词和短语。正文里的每个关键词都是链接，点开会用「Search YouTube」搜索这个词。Frontmatter 里的 `keywords` 仍是 YAML 列表。没有字幕时，仍会生成笔记；摘要在有字幕时会用到字幕。
+关键词只来自视频标题和简介里的正文。网址、域名、联盟参数和重复的链接列表不会计入关键词。配置了 LLM 时由它生成；没配置或调用失败时，从标题和简介正文里提取词和短语。正文里的每个关键词都是链接，点开会用「Search YouTube」搜索这个词。Frontmatter 里的 `keywords` 仍是 YAML 列表。缩略图在笔记正文里显示为图片，frontmatter 的 `thumbnail` 仍保存 URL。没有字幕时，仍会生成笔记；摘要在有字幕时会用到字幕。
 
 填写 YouTube Data API v3 key 后，搜索和视频信息优先走官方 API。官方字幕下载需要 OAuth，本插件不用 OAuth，字幕仍然走 InnerTube。
 

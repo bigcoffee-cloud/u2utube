@@ -8,6 +8,7 @@ import { normalizeKeywordValue, searchIndex, upsertIndex, type IndexEntry } from
 import { Logger } from "./logger";
 import { validateLlm } from "./llm/client";
 import { KEYWORD_SEARCH_ACTION, followKeywordClick, linkKeywordSection } from "./notes/keywordLinks";
+import { showFrontmatterThumbnail } from "./notes/thumbnail";
 import { runPipeline, type PipelineResult } from "./notes/pipeline";
 import { findDuplicatePath, safeVaultFolder, type NoteFileRef } from "./notes/render";
 import { ensureFolder } from "./notes/vault";
@@ -71,6 +72,7 @@ export default class YouTubeNotePlugin extends Plugin {
         lineStart: info?.lineStart,
         keywords: normalizeKeywordValue(ctx.frontmatter?.keywords),
       });
+      showFrontmatterThumbnail(el, ctx.frontmatter?.thumbnail, info?.text);
     });
     this.registerDomEvent(
       document,

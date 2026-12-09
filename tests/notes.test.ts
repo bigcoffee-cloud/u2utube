@@ -3,8 +3,10 @@ import { Logger } from "../src/logger";
 import { runPipeline } from "../src/notes/pipeline";
 import { DEFAULT_SETTINGS } from "../src/settings";
 import { buildFrontmatter } from "../src/text/frontmatter";
-import { extractKeywords } from "../src/text/keywords";
+import { extractKeywords, keywordsFromTitleAndDescription } from "../src/text/keywords";
 import { extractiveSummary } from "../src/text/summary";
+import { parseHTML } from "linkedom";
+import { showFrontmatterThumbnail } from "../src/notes/thumbnail";
 import { jsonResponse, scriptedHttp } from "./helpers";
 import type { YouTubeClient } from "../src/youtube/types";
 
@@ -144,7 +146,7 @@ describe("pipeline", () => {
     expect(result.keywords).toEqual(["Obsidian notes", "writing"]);
     expect(prompts[0]).toContain("How to take Obsidian notes");
     expect(prompts[0]).toContain("writing notes in Obsidian");
-    expect(prompts[0]).toContain("title or description");
+    expect(prompts[0]).toContain("prose of the description");
     expect(result.draft.markdown).toContain("obsidian://u2utube-search?keyword=Obsidian%20notes");
     expect(result.draft.markdown).toContain('  - "Obsidian notes"');
     expect(result.draft.frontmatter.keywords).not.toContain("quantumflute");
@@ -193,6 +195,92 @@ describe("pipeline", () => {
 
 const TITLE = "How to take Obsidian notes";
 const DESCRIPTION = "A practical description about writing notes in Obsidian every day.";
+
+const PROMO_TITLE = "禁用这个功能！Windows 10/11 秒变流畅，彻底告别卡顿臃肿，老旧电脑也能起飞！ | 零度解说";
+
+function promoDescription(): string {
+  const watch = "https://youtu.be/pw5DYaj65xo";
+  const affiliate = "https://bittly.cc/win?aff_c=1&offer_id=99&aff_id=42";
+  return [
+    "下载器",
+    "推荐",
+    ...Array.from({ length: 24 }, () => watch),
+    ...Array.from({ length: 12 }, () => affiliate),
+    `推荐 ${affiliate}`,
+    `下载器 ${watch}`,
+    "aff_c=1 offer_id=99 aff_id=42",
+    "bittly.cc",
+  ].join("\n");
+}
+
+describe("promo-link descriptions", () => {
+  it("keeps title topics and drops URL and affiliate fragments", () => {
+    const keywords = keywordsFromTitleAndDescription(PROMO_TITLE, promoDescription(), 8, "零度解说");
+    for (const junk of ["youtu", "aff", "id", "bittly", "cc", "下载", "推荐", "零度"]) {
+      expect(keywords).not.toContain(junk);
+    }
+    expect(keywords).toContain("windows 10");
+    expect(keywords).toContain("windows 11");
+    expect(keywords.some((keyword) => /流畅|卡顿|臃肿|电脑|禁用/.test(keyword))).toBe(true);
+    expect(keywords).toEqual([
+      "windows 10",
+      "windows 11",
+      "彻底告别卡顿臃肿",
+      "禁用这个功能",
+      "秒变流畅",
+      "老旧电脑也能起飞",
+    ]);
+  });
+
+  it("shows the thumbnail as an image and does not summarize the link list", async () => {
+    const thumbnail = "https://i.ytimg.com/vi/pw5DYaj65xo/hqdefault.jpg";
+    const result = await runPipeline(
+      {
+        ...pipelineDeps(scriptedHttp(() => {
+          throw new Error("network should not run");
+        })),
+        settings: { ...DEFAULT_SETTINGS, llmBaseUrl: "", llmModel: "", llmApiKey: "" },
+        client: {
+          ...pipelineDeps(scriptedHttp(() => jsonResponse(500, {}))).client,
+          async getVideo(videoId) {
+            return {
+              videoId,
+              title: PROMO_TITLE,
+              url: `https://www.youtube.com/watch?v=${videoId}`,
+              channel: "零度解说",
+              description: promoDescription(),
+              thumbnailUrl: thumbnail,
+              source: "youtubei",
+            };
+          },
+          async getTranscript() {
+            return null;
+          },
+        },
+      },
+      "pw5DYaj65xo",
+    );
+    expect(result.llmUsed).toBe(false);
+    expect(result.keywords).toContain("windows 10");
+    expect(result.keywords).toContain("windows 11");
+    expect(result.keywords.join(" ")).not.toMatch(/youtu|bittly|\baff\b|\bcc\b/);
+    expect(result.summary).not.toMatch(/youtu\.be|bittly|aff_c/);
+    expect(result.summary).toContain("Windows");
+    const frontmatter = result.draft.markdown.slice(0, result.draft.markdown.indexOf("\n---\n", 3));
+    expect(frontmatter).toContain(`thumbnail: "${thumbnail}"`);
+    expect(result.draft.markdown).toContain(`![thumbnail](${thumbnail})`);
+    const source = ["---", `thumbnail: "${thumbnail}"`, "---", "", "# Already generated", ""].join("\n");
+    const { document } = parseHTML("<!doctype html><body><div><h1>Already generated</h1><p>Body</p></div></body>");
+    const preview = document.querySelector("div");
+    expect(preview).toBeTruthy();
+    showFrontmatterThumbnail(preview?.firstElementChild as HTMLElement, thumbnail, source);
+    expect(document.querySelector("img")?.getAttribute("src")).toBe(thumbnail);
+    expect(document.querySelectorAll("img").length).toBe(1);
+    showFrontmatterThumbnail(preview?.querySelector("p") as HTMLElement, thumbnail, source);
+    expect(document.querySelectorAll("img").length).toBe(1);
+    expect(source).toBe(["---", `thumbnail: "${thumbnail}"`, "---", "", "# Already generated", ""].join("\n"));
+  });
+});
 
 function pipelineDeps(http: ReturnType<typeof scriptedHttp>) {
   const client: YouTubeClient = {

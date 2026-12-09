@@ -1,4 +1,5 @@
 import { renderKeywordLinks } from "./keywordLinks";
+import { ensureThumbnailImage } from "./thumbnail";
 import { buildFrontmatter, oneLine, type FrontmatterInput } from "../text/frontmatter";
 import { formatDuration } from "../youtube/parse";
 
@@ -36,7 +37,7 @@ export function safeVaultFolder(folder: string): string {
  * see API keys: the variable map is an allowlist.
  */
 export function renderNote(input: FrontmatterInput, template: string, transcript: string, description: string): NoteDraft {
-  const body = renderTemplate(template, {
+  const rendered = renderTemplate(template, {
     title: input.title,
     videoId: input.videoId,
     url: input.url,
@@ -52,6 +53,7 @@ export function renderNote(input: FrontmatterInput, template: string, transcript
     thumbnail: input.thumbnailUrl ?? "",
     source: input.source,
   });
+  const body = ensureThumbnailImage(rendered, input.thumbnailUrl);
   const frontmatter = { ...input, summary: oneLine(input.summary) };
   return {
     frontmatter,
