@@ -1,4 +1,4 @@
-# YouTube Note Generator
+# u2utube
 
 Obsidian community plugin that builds a structured note from a YouTube link or a keyword search. It runs on desktop and Android with the same commands. No API key, no yt-dlp, and no ffmpeg.
 
@@ -20,9 +20,9 @@ An optional OpenAI-compatible LLM (base URL, model, API key) can replace the loc
 
 ## Install
 
-**Desktop:** Settings → Community plugins → load this folder, or copy `main.js`, `manifest.json`, and `styles.css` into `.obsidian/plugins/youtube-note-generator/`.
+**Desktop:** Settings → Community plugins → load this folder, or copy `main.js`, `manifest.json`, and `styles.css` into `.obsidian/plugins/u2utube/`.
 
-**Android:** The same three files. Unzip `youtube-note-generator-release.zip` (also at `release/youtube-note-generator-1.0.0.zip`) into the vault’s plugin folder, then enable the plugin. Obsidian Android has no Node and cannot install yt-dlp. This plugin does not ask you to.
+**Android:** The same three files. Unzip `u2utube-release.zip` (also at `release/u2utube-1.0.0.zip`) into the vault’s plugin folder, then enable the plugin. Obsidian Android has no Node and cannot install yt-dlp. This plugin does not ask you to.
 
 From the share sheet: copy the YouTube link, open Obsidian, run **YouTube Note: Generate from URL**, and paste. There is no separate share-target.
 
@@ -90,11 +90,11 @@ npm run audit
 npm run package
 ```
 
-`npm run package` writes `youtube-note-generator-release.zip` containing `main.js`, `manifest.json`, and `styles.css`.
+`npm run package` writes `u2utube-release.zip` containing `main.js`, `manifest.json`, and `styles.css`.
 
 ---
 
-# YouTube Note Generator（简体中文）
+# u2utube（简体中文）
 
 这是一个 Obsidian 社区插件：从 YouTube 链接或关键词搜索生成结构化笔记，桌面和 Android 使用同一套命令。不需要 API key，也不需要在手机上安装 yt-dlp 或 ffmpeg。
 
@@ -116,9 +116,9 @@ LLM 是可选的 OpenAI 兼容接口（base URL、模型、key）。手机必须
 
 ## 安装
 
-**桌面：** 把本目录作为插件加载，或把 `main.js`、`manifest.json`、`styles.css` 放进 `.obsidian/plugins/youtube-note-generator/`。
+**桌面：** 把本目录作为插件加载，或把 `main.js`、`manifest.json`、`styles.css` 放进 `.obsidian/plugins/u2utube/`。
 
-**Android：** 同样这三个文件。把 `youtube-note-generator-release.zip`（`release/youtube-note-generator-1.0.0.zip` 是同一份）解压到库的插件目录，然后启用。不要在手机上装额外软件。
+**Android：** 同样这三个文件。把 `u2utube-release.zip`（`release/u2utube-1.0.0.zip` 是同一份）解压到库的插件目录，然后启用。不要在手机上装额外软件。
 
 分享菜单：复制 YouTube 链接，打开 Obsidian，运行 **YouTube Note: Generate from URL** 并粘贴。插件没有单独的系统分享入口。
 

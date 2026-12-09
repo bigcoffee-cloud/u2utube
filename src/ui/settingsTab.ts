@@ -13,7 +13,7 @@ export class YouTubeSettingTab extends PluginSettingTab {
   display(): void {
     const { containerEl } = this;
     containerEl.empty();
-    containerEl.createEl("h2", { text: "YouTube Note Generator" });
+    containerEl.createEl("h2", { text: "u2utube" });
     containerEl.createEl("p", {
       text: "Leave the API keys empty to use InnerTube with local keywords and summaries. Keys are stored in plugin data and are never written into notes or logs.",
     });

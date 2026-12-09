@@ -13,8 +13,8 @@ mkdirSync(stage, { recursive: true });
 for (const file of ["main.js", "manifest.json", "styles.css"]) {
   copyFileSync(join(root, file), join(stage, file));
 }
-const zipName = "youtube-note-generator-release.zip";
-const versioned = join(root, "release/youtube-note-generator-1.0.0.zip");
+const zipName = "u2utube-release.zip";
+const versioned = join(root, "release/u2utube-1.0.0.zip");
 const named = join(root, zipName);
 rmSync(versioned, { force: true });
 rmSync(named, { force: true });

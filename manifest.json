@@ -1,6 +1,6 @@
 {
-  "id": "youtube-note-generator",
-  "name": "YouTube Note Generator",
+  "id": "u2utube",
+  "name": "u2utube",
   "version": "1.0.0",
   "minAppVersion": "1.5.0",
   "description": "Generate structured notes from a YouTube link or keyword search. Works on desktop and Android with no API key.",
