@@ -43,7 +43,7 @@ export default class YouTubeNotePlugin extends Plugin {
   async onload(): Promise<void> {
     await this.loadPersisted();
     this.addSettingTab(new YouTubeSettingTab(this.app, this));
-    this.addRibbonIcon("video", "YouTube Note", () => this.openGenerate());
+    this.addRibbonIcon("video", "u2utube", () => this.openGenerate());
     registerCommands(
       (command) => this.addCommand(command),
       buildCommands({

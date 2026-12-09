@@ -31,8 +31,8 @@ describe("platform", () => {
 
 describe("manifest", () => {
   it("declares mobile support", () => {
-    expect(manifest.id).toBe("youtube-note-generator");
-    expect(manifest.name).toBe("YouTube Note Generator");
+    expect(manifest.id).toBe("u2utube");
+    expect(manifest.name).toBe("u2utube");
     expect(manifest.isDesktopOnly).toBe(false);
   });
 });

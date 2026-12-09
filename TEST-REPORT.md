@@ -1,6 +1,6 @@
 # TEST-REPORT
 
-YouTube Note Generator `1.0.0`. Run on this Linux cloud VM on 2026-12-07. The official Obsidian desktop app and the official Obsidian Android app were not launched here. The VM has no Android emulator and no Obsidian binary.
+u2utube `1.0.0`. Run on this Linux cloud VM on 2026-12-07. The official Obsidian desktop app and the official Obsidian Android app were not launched here. The VM has no Android emulator and no Obsidian binary.
 
 ## Build
 
@@ -9,9 +9,9 @@ YouTube Note Generator `1.0.0`. Run on this Linux cloud VM on 2026-12-07. The of
 | `npm install` | succeeded |
 | `npx tsc --noEmit` | succeeded, no errors |
 | `npm run build` (esbuild production, target ES2018, browser platform) | succeeded |
-| `main.js` | 798,047 bytes (esbuild reported 779.3kb) |
+| `main.js` | 799,137 bytes (esbuild reported 780.4kb) |
 | `manifest.json` `isDesktopOnly` | `false` |
-| Release zip | `youtube-note-generator-release.zip` and `release/youtube-note-generator-1.0.0.zip` |
+| Release zip | `u2utube-release.zip` and `release/u2utube-1.0.0.zip` |
 
 Zip contents, flat (what Obsidian expects in the plugin folder):
 
@@ -99,7 +99,7 @@ A datacenter IP is more likely to get InnerTube `LOGIN_REQUIRED` than a phone. O
 
 Desktop:
 
-1. Unzip `youtube-note-generator-release.zip` into `<vault>/.obsidian/plugins/youtube-note-generator/` (the three files sit directly in that folder).
+1. Unzip `u2utube-release.zip` into `<vault>/.obsidian/plugins/u2utube/` (the three files sit directly in that folder).
 2. Enable community plugins and this plugin. Reload if Obsidian asks.
 3. Run **YouTube Note: Platform Info**. It should say Desktop, `isDesktopOnly: false`, network `requestUrl`.
 4. Run **YouTube Note: Test Connection** with no API key. InnerTube should report ok.

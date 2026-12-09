@@ -1,5 +1,5 @@
 {
-  "name": "youtube-note-generator",
+  "name": "u2utube",
   "version": "1.0.0",
   "description": "Generate structured Obsidian notes from YouTube links and keyword search. Desktop and Android, no API key required.",
   "author": "bigcoffee-cloud",
